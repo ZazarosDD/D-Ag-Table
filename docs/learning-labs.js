@@ -1,7 +1,7 @@
 import { elements } from './elements.js';
 import { icon } from './icons.js';
 import { escapeHtml as esc } from './details.js';
-import { molecules, spatialDrawing } from './practice-molecules.js';
+import { molecules, spatialDrawing } from './practice-molecules.js?v=2';
 
 const drafts=new Map();
 const available=(stage,min)=>stage.all||stage.year>=min;
