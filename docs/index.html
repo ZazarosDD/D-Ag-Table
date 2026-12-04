@@ -42,23 +42,28 @@
   <link rel="stylesheet" href="practice.css">
   <link rel="stylesheet" href="research.css">
   <link rel="stylesheet" href="detective.css?v=4">
-  <script type="module" src="app.js?v=20261202-5"></script>
+  <link rel="stylesheet" href="learning-labs.css?v=1">
+  <script type="module" src="app.js?v=20261204-6"></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="#periodensystem" data-page="periodensystem" aria-label="D[Ag] Table, Startseite">
+      <a class="brand" href="#start" data-page="start" aria-label="D[Ag] Table, Startseite">
         <img width="38" height="38" src="assets/elementatlas.svg" alt="">
         <span>D<span class="brand-symbol">[Ag]</span> Table</span>
       </a>
       <nav class="main-nav" aria-label="Hauptnavigation">
-        <a href="#periodensystem" data-page="periodensystem" aria-current="page"><span data-icon="table"></span>Periodensystem</a>
+        <a href="#start" data-page="start" aria-current="page">Start</a>
+        <a href="#periodensystem" data-page="periodensystem"><span data-icon="table"></span>Periodensystem</a>
         <a href="#verbindungen" data-page="verbindungen"><span data-icon="molecule"></span>Verbindungen</a>
         <a id="redox-nav" href="#redox" data-page="redox" aria-label="Redox und Batterien" hidden><span data-icon="battery"></span><span>Redox<span class="rx-nav-extra"> &amp; Batterien</span></span></a>
         <a href="#ueben" data-page="ueben"><span data-icon="book-open"></span>Üben</a>
         <a href="#forschung" data-page="forschung">Chemie aktuell</a>
         <a href="#detektive?stufe=8" data-page="detektive">Chemiedetektive</a>
+        <a href="#atombau" data-page="atombau">Atombaukasten</a>
+        <a href="#labor" data-page="labor">Labor</a>
+        <a href="#molekuelbau" data-page="molekuelbau">Molekülbaukasten</a>
       </nav>
       <button type="button" class="help-button" data-action="help"><span data-icon="book"></span>Lernhilfe</button>
     </div>
@@ -147,6 +152,7 @@
       <div class="rx-choices" id="redox-choices" role="group" aria-labelledby="rx-select-title"></div>
       <article class="rx-study" id="redox-study" aria-labelledby="rx-cell-title"></article>
     </section>
+    <section id="learning-section" class="collection" hidden aria-label="Interaktive Lernumgebung"><div id="learning-root"></div></section>
     <section id="detective-section" class="collection" hidden aria-label="Chemiedetektive"><div id="detective-root"></div></section>
     <section id="research-section" class="collection" hidden aria-label="Chemie aktuell"><div id="research-root"></div></section>
     <section id="practice-section" class="collection" aria-label="Übungen zum Chemieunterricht" hidden><div id="practice-root"></div></section>
