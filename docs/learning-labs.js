@@ -53,14 +53,20 @@ const flames={Li:['Lithiumsalz','Karminrot','#e82750'],Na:['Natriumsalz','Intens
 const potentials={Zn:-0.76,Fe:-0.44,Cu:0.34,Ag:0.80};
 const metals={Zn:'Zink',Fe:'Eisen',Cu:'Kupfer',Ag:'Silber'};
 const colors=['#d82d35','#e54b37','#ef8036','#f6a63f','#e8c641','#cbd54e','#8fc74d','#48ae67','#31a191','#3192bd','#3473b8','#4d5ba7','#7350a3','#873e9c','#67338b'];
+function flameScene(s,sprinkle=false){
+ const f=flames[s.sample==='X'?'K':s.sample]||flames.Na;
+ const sample=s.sample==='X'?'Unbekannte Probe X':f[0];
+ const grains=Array.from({length:14},(_,i)=>'<circle class="lx-salt-grain" cx="'+(86+i%5*5)+'" cy="'+(48+i%3*3)+'" r="'+(1.7+i%3*.45)+'" style="--dx:'+(46+i%5*4)+'px;--dy:'+(52+i%4*11)+'px;--delay:'+(i*.047).toFixed(2)+'s"/>').join('');
+ return '<div class="lx-visual lx-flame-visual"><svg class="lx-flame-scene '+(sprinkle?'lx-sprinkling':'')+'" viewBox="0 0 320 258" role="img" aria-label="'+esc(s.run?'Brennerflamme; letzte Beobachtung: '+f[1]:'Brenner mit blauer Flamme; Salzprobe bereit')+'" style="--salt-color:'+f[2]+'"><defs><linearGradient id="lx-burner-metal" x1="0" x2="1"><stop stop-color="#64748b"/><stop offset=".45" stop-color="#c5d0dc"/><stop offset="1" stop-color="#526176"/></linearGradient><radialGradient id="lx-blue-glow"><stop stop-color="#3d85f5" stop-opacity=".3"/><stop offset="1" stop-color="#3d85f5" stop-opacity="0"/></radialGradient></defs><rect width="320" height="258" rx="14" fill="#202238"/><path d="M22 229H298" stroke="#777b92" stroke-width="1"/><ellipse cx="160" cy="228" rx="60" ry="8" fill="#161827"/><rect x="114" y="215" width="92" height="13" rx="5" fill="#657187"/><rect x="148" y="154" width="24" height="64" rx="4" fill="url(#lx-burner-metal)"/><rect x="143" y="187" width="34" height="13" rx="4" fill="#657187"/><path d="M174 208Q223 208 246 230H286" fill="none" stroke="#9d7e69" stroke-width="6" stroke-linecap="round"/><ellipse cx="160" cy="154" rx="13" ry="4" fill="#303c4d"/><ellipse cx="160" cy="106" rx="65" ry="66" fill="url(#lx-blue-glow)"/><g class="lx-flame-live"><path d="M160 154 C131 154 127 129 139 108 C149 90 155 66 160 37 C168 68 174 90 184 111 C199 140 181 154 160 154Z" fill="#3275df" opacity=".92"/><path d="M160 151 C147 151 145 137 151 123 Q159 108 160 87 Q163 106 169 123 C176 140 172 151 160 151Z" fill="#a9e7ff"/><path class="lx-flame-color" d="M160 154 C129 154 126 130 140 105 C151 85 154 63 160 33 C169 66 179 91 187 111 C202 140 183 154 160 154Z" fill="'+f[2]+'"/><path class="lx-flame-color lx-flame-core" d="M160 151 C147 151 145 137 151 123 Q159 108 160 87 Q163 106 169 123 C176 140 172 151 160 151Z" fill="#fff5db"/></g><g class="lx-salt-scoop"><path d="M18 29L79 46" stroke="#9daec0" stroke-width="8" stroke-linecap="round"/><ellipse cx="91" cy="48" rx="19" ry="8" fill="#c5d0dc" transform="rotate(15 91 48)"/><path d="M77 45Q91 32 105 49Q89 55 77 45" fill="#f3f5ff"/></g><g fill="#f8f6e8">'+grains+'</g><text x="16" y="244" fill="#b9bfd2" font-size="10">Virtuelles Brennermodell · '+esc(sample)+'</text></svg><strong role="status">'+(s.run?'Beobachtete Flammenfarbe: '+f[1]:'Blaue Brennerflamme · bereit')+'</strong><p class="lx-note">'+(s.run?'Die Färbung klingt nach kurzer Zeit ab. Du kannst dieselbe Probe erneut einstreuen.':'Wähle ein Salz und streue es virtuell in die Flamme.')+'</p></div>';
+}
 function labResult(s){
- if(s.lab==='flame'){const f=flames[s.sample==='X'?'K':s.sample];return '<div class="lx-visual"><svg viewBox="0 0 300 210" role="img" aria-label="Flammenfarbe '+f[1]+'"><rect width="300" height="210" rx="14" fill="#242036"/><path d="M150 172 C90 145 120 100 149 31 C146 90 207 115 173 166 Q160 180 150 172" fill="'+f[2]+'"/><path d="M150 171 Q125 140 151 93 Q178 142 150 171" fill="#f7eafd" opacity=".8"/><rect x="121" y="175" width="58" height="15" rx="4" fill="#9b93ab"/></svg><strong>'+f[1]+'</strong></div>';}
+ if(s.lab==='flame')return flameScene(s);
  if(s.lab==='ph'){const ph=s.acid==='water'?7:s.acid==='acid'?s.exp:14-s.exp;return '<div class="lx-visual"><svg viewBox="0 0 300 170" role="img" aria-label="Indikatorfarbe, pH '+ph+'"><rect x="113" y="20" width="74" height="125" rx="20" fill="#fff" stroke="#a9a0bb" stroke-width="2"/><path d="M115 69H185V125Q185 143 167 143H133Q115 143 115 125Z" fill="'+colors[ph]+'" opacity=".9"/></svg><h2>pH ≈ '+ph+'</h2><div class="lx-ph">'+colors.map((c,i)=>'<span style="background:'+c+';'+(i===ph?'outline:3px solid #302444;':'')+'">'+i+'</span>').join('')+'</div></div>';}
  if(s.lab==='rust'){const rust=s.days===0||!s.water||!s.oxygen?0:Math.min(5,Math.ceil(s.days*(s.salt?1:.5)));return '<div class="lx-visual"><svg viewBox="0 0 300 180" role="img" aria-label="'+['Keine erkennbare','Sehr geringe','Geringe','Mäßige','Deutliche','Starke'][rust]+' Rostbildung"><rect x="91" y="25" width="118" height="135" rx="14" fill="'+(s.water?'#e4f0fa':'#f9fafc')+'" stroke="#8d9cb2"/><path d="M139 45h28v12h-9v83l-5 9-5-9V57h-9z" fill="#9da8b2" stroke="#697581"/>'+Array.from({length:rust*3},(_,i)=>'<circle cx="'+(149+i%3*3)+'" cy="'+(64+(i*17)%74)+'" r="'+(2+i%3)+'" fill="#a95632" opacity=".85"/>').join('')+'</svg><strong>'+['Keine erkennbare','Sehr geringe','Geringe','Mäßige','Deutliche','Starke'][rust]+' Rostbildung</strong></div>';}
  const voltage=potentials[s.right]-potentials[s.left];const negative=voltage>0?s.left:voltage<0?s.right:'–';const positive=voltage>0?s.right:voltage<0?s.left:'–';
  return '<div class="lx-visual"><svg viewBox="0 0 320 180" role="img" aria-label="Galvanische Zelle mit '+num(voltage)+' Volt"><path d="M80 55V22H240V55M100 110Q160 45 220 110" fill="none" stroke="#6b518c" stroke-width="4"/><rect x="30" y="56" width="100" height="98" rx="8" fill="#dbeaf3" stroke="#8ba4b9"/><rect x="190" y="56" width="100" height="98" rx="8" fill="#e1e9fa" stroke="#8ba4b9"/><path d="M80 40v84M240 40v84" stroke="#777" stroke-width="13"/><rect x="120" y="7" width="80" height="35" rx="5" fill="#45325d"/><text x="160" y="29" text-anchor="middle" fill="#fff" font-size="15">'+num(voltage)+' V</text><text x="80" y="145" text-anchor="middle">'+s.left+'</text><text x="240" y="145" text-anchor="middle">'+s.right+'</text></svg><strong>U° (rechts − links) = '+num(voltage)+' V</strong><p>Minuspol: '+negative+' · Pluspol: '+positive+'</p></div>';
 }
-function lab(stage,s){
+function lab(stage,s,sprinkle=false){
  const enabled=labs.filter(([id,,min])=>available(stage,min)&&(id!=='cell'||stage.redox));
  if(!enabled.some(([id])=>id===s.lab))s.lab=enabled[0][0];
  let controls='',task='',explanation='';
@@ -83,18 +89,43 @@ function lab(stage,s){
  explanation='Die Standardzellspannung ist die Differenz der Reduktionspotenziale. Bei Vertauschen der Messanschlüsse ändert sich das Vorzeichen. Das Modell nimmt Standardbedingungen an; reale Spannungen hängen unter anderem von Konzentrationen ab.';
  }
  return '<div class="lx-tabs" role="group" aria-label="Versuch auswählen">'+labs.map(([id,t,min])=>btn(t+(enabled.some(x=>x[0]===id)?'':' · ab '+min),'lab',id,!enabled.some(x=>x[0]===id),'aria-pressed="'+(s.lab===id)+'"')).join('')+'</div>'+panel('Versuchsauftrag','<p>'+task+'</p>'+reflection(s,'hypothesis','1. Vermutung formulieren'))+
- panel('2. Virtuell untersuchen','<div class="lx-split"><div>'+controls+'<div class="lx-actions">'+btn('Versuch auswerten','run-lab')+'</div>'+note('Nur Simulation: keine Anleitung zur eigenständigen Durchführung realer Versuche.')+'</div>'+(s.run?labResult(s):'<div class="lx-empty">Wähle die Versuchsbedingungen und starte die Auswertung.</div>')+'</div>')+
+ panel('2. Virtuell untersuchen','<div class="lx-split"><div>'+controls+'<div class="lx-actions">'+btn(s.lab==='flame'?(s.run?'Salz erneut einstreuen':'Salz in die Flamme streuen'):'Versuch auswerten','run-lab')+'</div>'+note('Nur Simulation: keine Anleitung zur eigenständigen Durchführung realer Versuche.')+'</div>'+(s.lab==='flame'?flameScene(s,sprinkle):s.run?labResult(s):'<div class="lx-empty">Wähle die Versuchsbedingungen und starte die Auswertung.</div>')+'</div>')+
  panel('3. Beobachtung und Auswertung',reflection(s,'observation','Was beobachtest du? Was schließt du daraus?')+btn('Erklärung vergleichen','lab-explain')+(s.explain?'<div class="lx-feedback">'+explanation+'</div>':'')+(s.lab==='cell'?link('redox','Zur ausführlichen Redoxanimation',stage.key):'')+note('Modelle: '+(s.lab==='flame'?'<a href="https://www.leifichemie.de/analytische-methoden/einfuehrung-die-analytischen-methoden/grundwissen/flammenfaerbung" target="_blank" rel="noopener">LEIFIchemie · Flammenfärbung</a>':s.lab==='cell'?'<a href="https://openstax.org/books/chemistry-2e/pages/l-standard-electrode-half-cell-potentials" target="_blank" rel="noopener">OpenStax · Standardpotenziale</a>':'qualitative bzw. idealisierte Schulmodelle; keine experimentell erhobenen Daten.') ));
 }
 const targets=[...molecules.map(m=>({...m,outerPairs:m.outer.map(()=>0),polar:m.id!=='CH4'})),{id:'CO2',name:'Kohlenstoffdioxid',center:'C',outer:['O','O'],orders:[2,2],pairs:0,outerPairs:[2,2],geometry:'linear',angle:180,polar:false}];
 const atomOpts=[['','–'],['H','H'],['C','C'],['N','N'],['O','O']];
 function moleculeDraft(id='H2O'){return {id,center:'',outer:[],pairs:0,checked:false,yaw:15,pitch:-17,note:''};}
 function structureOK(s,m){return s.center===m.center&&s.pairs===m.pairs&&s.outer.length===m.outer.length&&s.outer.every((a,i)=>a.symbol===m.outer[i]&&a.order===m.orders[i]&&a.pairs===m.outerPairs[i]);}
+// Lewis notation: reserve the directions of bonds; never place lone pairs along them.
+const angleDistance=(a,b)=>Math.acos(Math.max(-1,Math.min(1,Math.cos(a-b))));
+function lonePairAngles(count,blocked){
+ const angles=[],slots=Array.from({length:16},(_,i)=>i*Math.PI/8);
+ for(let i=0;i<count;i++){
+   const occupied=[...blocked,...angles];
+   const score=a=>occupied.length?Math.min(...occupied.map(b=>angleDistance(a,b))):Math.cos(a-Math.PI/2);
+   const next=slots.filter(a=>!angles.includes(a)).sort((a,b)=>score(b)-score(a))[0];
+   angles.push(next);
+ }
+ return angles;
+}
 function moleculeSketch(s){
- const xy=s.outer.map((_,i)=>{const a=(i*2*Math.PI/Math.max(1,s.outer.length))-Math.PI/2;return [150+85*Math.cos(a),118+85*Math.sin(a)]});
- let out='<text x="150" y="123" text-anchor="middle" font-size="27" font-weight="700" fill="#45325d">'+(s.center||'?')+'</text>';
- xy.forEach(([x,y],i)=>{const a=s.outer[i],dx=x-150,dy=y-118,L=Math.hypot(dx,dy);for(let n=0;n<a.order;n++){const q=(n-(a.order-1)/2)*5;out+='<line x1="'+(150+dx*.23-dy/L*q)+'" y1="'+(118+dy*.23+dx/L*q)+'" x2="'+(150+dx*.77-dy/L*q)+'" y2="'+(118+dy*.77+dx/L*q)+'" stroke="#63566f" stroke-width="2.8"/>';}out+='<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="21" font-weight="700" fill="#45325d">'+a.symbol+'</text>';for(let j=0;j<a.pairs;j++){const v=j*2*Math.PI/Math.max(1,a.pairs)+Math.atan2(dy,dx);out+='<circle cx="'+(x+20*Math.cos(v)-3*Math.sin(v))+'" cy="'+(y+20*Math.sin(v)+3*Math.cos(v))+'" r="2" fill="#7455a4"/><circle cx="'+(x+20*Math.cos(v)+3*Math.sin(v))+'" cy="'+(y+20*Math.sin(v)-3*Math.cos(v))+'" r="2" fill="#7455a4"/>';}});
- for(let j=0;j<s.pairs;j++){const a=Math.PI/4+j*Math.PI/2;out+='<circle cx="'+(150+24*Math.cos(a)-3*Math.sin(a))+'" cy="'+(118+24*Math.sin(a)+3*Math.cos(a))+'" r="2" fill="#7455a4"/><circle cx="'+(150+24*Math.cos(a)+3*Math.sin(a))+'" cy="'+(118+24*Math.sin(a)-3*Math.cos(a))+'" r="2" fill="#7455a4"/>';}
+ const cx=150,cy=118,arms=s.outer.map((_,i)=>s.outer.length===1?0:s.outer.length===2?i*Math.PI:(i*2*Math.PI/s.outer.length)-Math.PI/2);
+ const xy=arms.map(a=>[cx+85*Math.cos(a),cy+85*Math.sin(a)]);
+ let out='<text x="'+cx+'" y="'+(cy+6)+'" text-anchor="middle" font-size="27" font-weight="700" fill="#45325d">'+(s.center||'?')+'</text>';
+ function pair(x,y,a,r){
+   const dx=Math.cos(a),dy=Math.sin(a);
+   return [-3.6,3.6].map(t=>'<circle class="lx-lewis-pair" cx="'+(x+r*dx-t*dy).toFixed(2)+'" cy="'+(y+r*dy+t*dx).toFixed(2)+'" r="2.4" fill="#7455a4"/>').join('');
+ }
+ xy.forEach(([x,y],i)=>{
+   const a=s.outer[i],dx=x-cx,dy=y-cy,L=Math.hypot(dx,dy);
+   for(let n=0;n<a.order;n++){const q=(n-(a.order-1)/2)*5;out+='<line x1="'+(cx+dx*.27-dy/L*q)+'" y1="'+(cy+dy*.27+dx/L*q)+'" x2="'+(cx+dx*.73-dy/L*q)+'" y2="'+(cy+dy*.73+dx/L*q)+'" stroke="#63566f" stroke-width="2.8"/>';}
+   out+='<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="21" font-weight="700" fill="#45325d">'+a.symbol+'</text>';
+   // Two lone pairs flank the atom perpendicular to the bond; a third sits outward.
+   const outward=arms[i],positions=a.pairs===1?[outward]:a.pairs===2?[outward-Math.PI/2,outward+Math.PI/2]:[outward-Math.PI/2,outward,outward+Math.PI/2];
+   positions.slice(0,a.pairs).forEach(angle=>{out+=pair(x,y,angle,22);});
+ });
+ const blocked=arms.filter((_,i)=>s.outer[i].order>0);
+ lonePairAngles(s.pairs,blocked).forEach(a=>{out+=pair(cx,cy,a,24);});
  return '<svg viewBox="0 0 300 236" role="img" aria-label="Lewis-Entwurf mit Zentralatom '+(s.center||'nicht gewählt')+', '+s.outer.length+' Außenatomen und '+s.pairs+' freien Paaren am Zentrum">'+out+'</svg>';
 }
 function co2Spatial(s){const a=s.yaw*Math.PI/180,b=s.pitch*Math.PI/180,dx=83*Math.cos(a),dy=83*Math.sin(a)*Math.sin(b);return '<svg viewBox="0 0 300 210" role="img" aria-label="Lineares Kohlenstoffdioxid-Molekül"><line x1="'+(150-dx)+'" y1="'+(105-dy)+'" x2="'+(150+dx)+'" y2="'+(105+dy)+'" stroke="#84778e" stroke-width="8"/>'+[[150-dx,105-dy,'O','#ba414c'],[150,105,'C','#484254'],[150+dx,105+dy,'O','#ba414c']].sort((a,b)=>a[2]==='C'?0:0).map(([x,y,t,c])=>'<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+c+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-weight="700" fill="#fff">'+t+'</text>').join('')+'</svg>';}
@@ -109,7 +140,7 @@ export function showLearning(root,page,stage){
  const key=page+'/'+stage.key;
  if(!drafts.has(key))drafts.set(key,initial(page));
  let s=drafts.get(key);
- const paint=()=>{root.innerHTML=page==='start'?home(stage):page==='atombau'?atom(stage,s):page==='labor'?lab(stage,s):molecule(stage,s);};
+ const paint=(sprinkle=false)=>{root.innerHTML=page==='start'?home(stage):page==='atombau'?atom(stage,s):page==='labor'?lab(stage,s,sprinkle):molecule(stage,s);};
  function focus(action,value,field){const nodes=root.querySelectorAll(field?'[data-lx-field]':'[data-lx]');[...nodes].find(n=>field?n.dataset.lxField===field:n.dataset.lx===action&&n.dataset.value===value&&!n.disabled)?.focus({preventScroll:true});}
  paint();
  root.oninput=e=>{const k=e.target.dataset.lxNote;if(k)s[k]=e.target.value;};
@@ -140,6 +171,6 @@ export function showLearning(root,page,stage){
  else if(a==='reset-molecule'){s=moleculeDraft(s.id);drafts.set(key,s);}
  else if(a==='rotate')s.yaw+=Number(v);
  else if(a==='tilt')s.pitch=(s.pitch+Number(v))%360;
- paint();focus(a,v,'');
+ paint(a==='run-lab'&&s.lab==='flame');focus(a,v,'');
  };
 }
