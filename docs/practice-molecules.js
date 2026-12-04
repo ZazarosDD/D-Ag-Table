@@ -75,6 +75,7 @@ export function lewisDrawing(molecule, orders = molecule.orders, pairs = molecul
 
 // Vectors from the central atom have unit length. y points down in the view.
 function bondVectors(molecule) {
+  if (molecule.id === 'CO2') return [[-1, 0, 0], [1, 0, 0]];
   if (molecule.id === 'H2O') {
     const halfAngle = radians(molecule.angle / 2);
     const dx = Math.sin(halfAngle);
