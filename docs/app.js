@@ -323,7 +323,7 @@ function showPage(newPage) {
     const root = $('#learning-root');
     const currentStage = stage, currentPage = page;
     root.textContent = 'Lernumgebung wird geladen …';
-    import('./learning-labs.js?v=3').then(({showLearning}) => {
+    import('./learning-labs.js?v=4').then(({showLearning}) => {
       if (page === currentPage && stage === currentStage) showLearning(root,currentPage,currentStage);
     }).catch(error => {
       console.error('Lernumgebung:',error);
