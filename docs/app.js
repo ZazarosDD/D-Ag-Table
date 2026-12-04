@@ -297,6 +297,10 @@ function updateCompounds() {
 
 const siteName = 'D[Ag] Table';
 const pageInfo = {
+  start: { title: siteName, description: 'Deine interaktive Lernumgebung für Chemie. Wähle eine Jahrgangsstufe und entdecke die Werkstätten.', stats: [] },
+  atombau: { title: 'Atombaukasten', description: 'Untersuche, wie Protonen, Neutronen und Elektronen Element, Isotop und Ladung bestimmen.', stats: [] },
+  labor: { title: 'Virtuelles Labor', description: 'Formuliere Vermutungen, ändere Versuchsbedingungen und werte die Beobachtungen aus.', stats: [] },
+  molekuelbau: { title: 'Molekülbaukasten', description: 'Konstruiere Lewis-Strukturen und untersuche ihre räumliche Geometrie und Polarität.', stats: [] },
   detektive: { title: 'Chemiedetektive', description: 'Wertet Indizien aus, untersucht das Periodensystem und löst einen chemischen Ermittlungsfall.', stats: [] },
   forschung: { title: 'Chemie aktuell', description: 'Entdecke neue wissenschaftliche Publikationen und aktuelle Themen der chemischen Forschung.', stats: [] },
   periodensystem: { title: siteName, description: 'Erkunde das Periodensystem und entdecke, in welchen Verbindungen dir die Elemente im Alltag begegnen.', stats: [['table', elements.length, 'Elemente'], ['columns', 18, 'Gruppen'], ['rows', 7, 'Perioden']] },
@@ -313,6 +317,19 @@ function showPage(newPage) {
   const isPractice = page === 'ueben';
   const isResearch = page === 'forschung';
   const isDetective = page === 'detektive';
+  const isLearning = ['start','atombau','labor','molekuelbau'].includes(page);
+  $('#learning-section').hidden = !isLearning;
+  if (isLearning) {
+    const root = $('#learning-root');
+    const currentStage = stage, currentPage = page;
+    root.textContent = 'Lernumgebung wird geladen …';
+    import('./learning-labs.js?v=1').then(({showLearning}) => {
+      if (page === currentPage && stage === currentStage) showLearning(root,currentPage,currentStage);
+    }).catch(error => {
+      console.error('Lernumgebung:',error);
+      if (page === currentPage && stage === currentStage) root.textContent = 'Die Lernumgebung konnte nicht geladen werden. Bitte aktualisiere die Seite.';
+    });
+  }
   document.body.classList.toggle('on-detective', isDetective);
   $('#detective-section').hidden = !isDetective;
   if (isDetective) {
@@ -339,13 +356,13 @@ function showPage(newPage) {
   $('#redox-nav').hidden = !stage.redox;
   $('#redox-section').hidden = !isRedox;
   $('#practice-section').hidden = !isPractice;
-  $('#hero-stats').hidden = isRedox || isPractice || isResearch || isDetective;
+  $('#hero-stats').hidden = isRedox || isPractice || isResearch || isDetective || isLearning;
   const [topic, focus] = isPractice ? practiceFocus(stage) : isRedox ? redoxFocus(stage) : [stage.title, stage.focus];
   $('#school-topic').textContent = topic;
   $('#school-focus').textContent = focus;
   $('#school-curriculum').innerHTML = isPractice ? practiceCurriculum(stage) : isRedox ? redoxCurriculum(stage) : curriculumInfo(stage);
   $('#page-title').textContent = info.title;
-  $('#page-description').textContent = stage.all || isRedox || isPractice || isResearch || isDetective ? info.description : page === 'periodensystem'
+  $('#page-description').textContent = stage.all || isRedox || isPractice || isResearch || isDetective || isLearning ? info.description : page === 'periodensystem'
     ? 'Wähle ein Element und entdecke seine Eigenschaften und Verbindungen.'
     : 'Entdecke, wo diese Stoffe vorkommen, welche Elemente sie enthalten und wofür wir sie verwenden.';
   $('#hero-stats').setAttribute('aria-label', page === 'periodensystem' ? 'Aufbau des Periodensystems' : 'Umfang des Verbindungskatalogs');
@@ -353,7 +370,7 @@ function showPage(newPage) {
   $('#hero-stats').innerHTML = stats.map(([symbol, value, text]) => `<span>${icon(symbol)}<b>${value}</b> ${text}</span>`).join('');
   $('#element-section').hidden = page !== 'periodensystem';
   $('#compound-section').hidden = page !== 'verbindungen';
-  $('.brand').setAttribute('href', hashFor({ page: 'periodensystem' }));
+  $('.brand').setAttribute('href', hashFor({ page: 'start' }));
   for (const link of document.querySelectorAll('.main-nav a')) {
     link.setAttribute('href', hashFor({ page: link.dataset.page }, link.dataset.page === 'detektive' ? '8' : stage.key));
     if (link.dataset.page === page) link.setAttribute('aria-current', 'page');
@@ -370,7 +387,7 @@ function showPage(newPage) {
       $('#redox-study').innerHTML = '';
     }
     if (page === 'verbindungen') updateCompounds();
-    else if (!isPractice && !isResearch && !isDetective) updateElements();
+    else if (!isPractice && !isResearch && !isDetective && !isLearning) updateElements();
   }
   if (changed) window.scrollTo(0, 0);
 }
@@ -381,7 +398,7 @@ function readRoute() {
   try { parts = location.hash.slice(1).split('?')[0].split('/').map(decodeURIComponent); }
   catch { return { page: 'periodensystem' }; }
   if (parts[0] === 'redox' && !stage.redox) return { page: 'periodensystem' };
-  const newPage = ['verbindungen', 'redox', 'ueben', 'forschung', 'detektive'].includes(parts[0]) ? parts[0] : 'periodensystem';
+  const newPage = ['start','atombau','labor','molekuelbau','verbindungen','redox','ueben','forschung','detektive'].includes(parts[0]) ? parts[0] : parts[0] ? 'periodensystem' : 'start';
   const destination = { page: newPage };
   if (newPage === 'ueben') destination.tool = practiceTool(stage, new URLSearchParams(location.hash.split('?')[1] || '').get('werkzeug'));
   if (newPage === 'redox') {
@@ -504,7 +521,7 @@ function applyRoute() {
   if (route.page === 'redox') showRedoxCell();
   if (route.page === 'ueben') practice.activate(stage, route.tool);
   if (!route.kind) {
-    document.title = page === 'periodensystem' ? siteName + ' – Interaktives Periodensystem für Chemie' : `${pageInfo[page].title} · ${siteName}`;
+    document.title = page === 'periodensystem' || page === 'start' ? siteName + ' – Interaktives Periodensystem für Chemie' : `${pageInfo[page].title} · ${siteName}`;
     if (dialog.open) {
       dialog.close();
       document.body.classList.remove('dialog-open');
