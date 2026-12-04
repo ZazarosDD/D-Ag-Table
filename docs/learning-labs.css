@@ -38,3 +38,5 @@
 @keyframes lx-salt-fall{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}72%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 @keyframes lx-flame-emission{0%{opacity:0}10%,72%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.lx-flame-live,.lx-sprinkling .lx-salt-scoop,.lx-sprinkling .lx-salt-grain{animation:none}.lx-sprinkling .lx-flame-color{animation:none;opacity:1}}
+
+.lx-angle-block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;margin-top:18px;padding-top:18px;border-top:1px solid #e4ddec}.lx-angle-block h3{margin:0 0 8px}.lx-angle-block .lx-visual svg{max-width:320px}@media(max-width:700px){.lx-angle-block{grid-template-columns:1fr;gap:12px}}
