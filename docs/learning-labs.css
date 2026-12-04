@@ -24,3 +24,17 @@
 .lx-panel :focus-visible,.lx-home-card:focus-visible,.lx-tabs :focus-visible{outline:2px solid #614495;outline-offset:3px}
 .header-inner .main-nav{min-width:0;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}.header-inner .main-nav a{flex-shrink:0}.header-inner .brand,.header-inner .help-button{flex-shrink:0}
 @media(max-width:700px){.lx-split{grid-template-columns:1fr}.lx-bond{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr)}.lx-bond>.lx-button{grid-column:2/4}.lx-home-card{min-height:120px}.lx-ph span{font-size:.6rem}}
+
+/* Virtual flame test: the burner is already lit; salt enters, then its emission fades. */
+.lx-flame-scene{overflow:hidden}
+.lx-flame-live{transform-box:view-box;transform-origin:160px 154px;animation:lx-flame-flicker .7s ease-in-out infinite alternate}
+.lx-flame-color{opacity:0}
+.lx-salt-grain{opacity:0}
+.lx-sprinkling .lx-salt-scoop{transform-box:view-box;transform-origin:91px 48px;animation:lx-scoop-tip 1.15s ease-in-out both}
+.lx-sprinkling .lx-salt-grain{animation:lx-salt-fall .9s var(--delay,0s) ease-in both}
+.lx-sprinkling .lx-flame-color{animation:lx-flame-emission 6s .6s ease-in-out both}
+@keyframes lx-flame-flicker{0%{transform:scale(.94,.97) skewX(-1.5deg)}45%{transform:scale(1.025,1.015) skewX(1deg)}100%{transform:scale(1.06,1.035) skewX(-.6deg)}}
+@keyframes lx-scoop-tip{0%,100%{transform:rotate(0)}35%,55%{transform:rotate(24deg)}}
+@keyframes lx-salt-fall{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}72%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes lx-flame-emission{0%{opacity:0}10%,72%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.lx-flame-live,.lx-sprinkling .lx-salt-scoop,.lx-sprinkling .lx-salt-grain{animation:none}.lx-sprinkling .lx-flame-color{animation:none;opacity:1}}
